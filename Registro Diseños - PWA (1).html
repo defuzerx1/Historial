@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Registro Diseños</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .pb-safe {
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+        }
+        .nav-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .fade-in {
+            animation: fadeIn 0.16s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-up {
+            animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0.7; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO FIJO SUPERIOR -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                </svg>
+            </div>
+            <div>
+                <h1 id="headerTitle" class="text-base font-bold leading-tight tracking-tight text-white">Registro Diseños</h1>
+                <p id="headerSubtitle" class="text-[11px] text-slate-400">Control de clientes y abonos</p>
+            </div>
+        </div>
+        <button type="button" onclick="openTab('sync')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition active:scale-95" title="Sincronizar con Google Sheets">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-safe">
+
+        <!-- PESTAÑA 1: INICIO -->
+        <section id="tab-home" class="tab-view space-y-5 fade-in">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 to-slate-850 border border-slate-700/70 p-5 shadow-xl">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Total por Cobrar</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/20" id="pendingClientsBadge">0 pendientes</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-4xl font-bold tracking-tight text-white" id="kpiPending">$0.00</span>
+                    <span class="text-xs font-medium text-slate-400">USD</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-700/60">
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Total Cobrado</span>
+                        <span class="text-lg font-bold text-emerald-400" id="kpiPaid">$0.00</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-400 block">Total Facturado</span>
+                        <span class="text-lg font-bold text-cyan-400" id="kpiBilled">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="openDebtModal()" class="flex items-center justify-center gap-2 py-3.5 px-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 transition active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Nuevo Diseño
+                </button>
+                <button type="button" onclick="openPaymentModal()" class="flex items-center justify-center gap-2 py-3.5 px-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold text-sm transition active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                    </svg>
+                    Registrar Abono
+                </button>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-slate-200">Con saldo pendiente</h2>
+                    <button type="button" onclick="openTab('clients')" class="text-xs font-medium text-cyan-400 hover:text-cyan-300">Ver todos</button>
+                </div>
+                <div id="homePendingList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- PESTAÑA 2: CLIENTES -->
+        <section id="tab-clients" class="tab-view hidden space-y-4 fade-in">
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                    <input type="text" id="clientSearch" oninput="renderClients()" placeholder="Buscar cliente o teléfono..." class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500">
+                </div>
+                <button type="button" onclick="openClientModal()" class="p-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold shadow-md shadow-cyan-500/20 active:scale-95 transition" title="Nuevo Cliente">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                    </svg>
+                </button>
+            </div>
+            <div id="clientsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- PESTAÑA 3: SERVICIOS -->
+        <section id="tab-products" class="tab-view hidden space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-white">Servicios y Precios</h2>
+                    <p class="text-xs text-slate-400">Cada diseño con su valor en USD</p>
+                </div>
+                <button type="button" onclick="openProductModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold shadow-md shadow-cyan-500/20 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Agregar
+                </button>
+            </div>
+            <div id="productsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- PESTAÑA 4: HISTORIAL -->
+        <section id="tab-history" class="tab-view hidden space-y-4 fade-in">
+            <!-- Selector de Semana (Domingo a Sábado a medianoche) -->
+            <div class="rounded-2xl bg-slate-800 border border-slate-700/70 p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="changeHistoryWeek(-1)" class="p-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-200 active:scale-95 transition" title="Semana anterior">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <div class="text-center min-w-0">
+                        <p id="historyWeekLabel" class="text-xs font-bold text-white truncate">Semana actual</p>
+                        <p id="historyWeekRange" class="text-[11px] text-slate-400">Dom – Sáb (11:59 PM)</p>
+                    </div>
+                    <button type="button" onclick="changeHistoryWeek(1)" id="nextWeekBtn" class="p-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-200 active:scale-95 transition" title="Semana siguiente">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </div>
+
+                <!-- Balance de arrastre semanal -->
+                <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-700/60">
+                    <div class="rounded-xl bg-slate-900/70 border border-slate-700/50 p-2.5">
+                        <span class="text-[10px] text-slate-400 block">Restante semana anterior</span>
+                        <span id="weekCarryAmount" class="text-sm font-bold text-slate-200">$0.00</span>
+                        <span id="weekCarryLabel" class="text-[10px] text-slate-400 block">Al día</span>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/70 border border-slate-700/50 p-2.5">
+                        <span class="text-[10px] text-slate-400 block">Balance cierre semanal</span>
+                        <span id="weekFinalAmount" class="text-sm font-bold text-slate-200">$0.00</span>
+                        <span id="weekFinalLabel" class="text-[10px] text-slate-400 block">Al día</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] px-1">
+                    <span class="text-slate-400">Diseños semana: <b id="weekBilled" class="text-cyan-400">$0.00</b></span>
+                    <span class="text-slate-400">Abonos semana: <b id="weekPaid" class="text-emerald-400">$0.00</b></span>
+                </div>
+            </div>
+
+            <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                <input type="text" id="historySearch" oninput="renderHistory()" placeholder="Buscar por diseño, nota o cliente..." class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-3 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500">
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" onclick="setHistoryFilter('all')" id="filter-all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 whitespace-nowrap transition">Todos</button>
+                <button type="button" onclick="setHistoryFilter('debt')" id="filter-debt" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap transition">Deudas / Diseños</button>
+                <button type="button" onclick="setHistoryFilter('payment')" id="filter-payment" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap transition">Abonos</button>
+            </div>
+
+            <div id="historyList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- PESTAÑA 5: SYNC / EXCEL -->
+        <section id="tab-sync" class="tab-view hidden space-y-5 fade-in">
+            <div class="rounded-2xl bg-slate-800 border border-slate-700/70 p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Exportar a Excel / CSV</h3>
+                        <p class="text-xs text-slate-400">Descarga todo tu historial en formato tabla.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="exportToCSV()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition active:scale-95">
+                    Descargar archivo .CSV (Excel)
+                </button>
+            </div>
+
+            <div class="rounded-2xl bg-slate-800 border border-slate-700/70 p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Google Sheets en la nube</h3>
+                        <p class="text-xs text-slate-400">Sincroniza tus movimientos automáticamente.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-medium text-slate-300 block">URL de Google Apps Script (Web App)</label>
+                    <input type="url" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="saveSheetsUrl()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">Guardar URL</button>
+                        <button type="button" onclick="syncWithGoogleSheets()" id="btnSyncNow" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition active:scale-95">Sincronizar ahora</button>
+                    </div>
+                    <p id="syncStatus" class="text-[11px] text-slate-400 text-center hidden"></p>
+                </div>
+
+                <details class="pt-2 border-t border-slate-700/60 group">
+                    <summary class="text-xs font-medium text-cyan-400 cursor-pointer flex items-center justify-between list-none">
+                        <span>Ver código para Google Apps Script</span>
+                        <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </summary>
+                    <div class="mt-3 space-y-2">
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            1. Abre tu hoja de Google Sheets.<br>
+                            2. Ve a <b>Extensiones &gt; Apps Script</b>.<br>
+                            3. Pega este código, guarda y pulsa <b>Implementar &gt; Nueva implementación &gt; App web</b> (Acceso: Cualquier usuario).
+                        </p>
+                        <textarea id="appsScriptCode" readonly rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-[10px] font-mono text-emerald-300 focus:outline-none">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.clearContents();
+  sheet.appendRow(["Fecha", "Cliente", "Tipo", "Concepto / Diseño", "Cantidad", "Monto USD", "Nota / Método"]);
+  if (data.transactions && data.transactions.length > 0) {
+    data.transactions.forEach(function(t) {
+      sheet.appendRow([t.date, t.clientName, t.type === "debt" ? "Deuda / Diseño" : "Abono", t.title, t.qty || 1, t.amount, t.note || ""]);
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({status: "ok", count: (data.transactions || []).length})).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+                        <button type="button" onclick="copyAppsScript()" class="w-full py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white transition">Copiar código</button>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 nav-safe">
+        <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+            <button type="button" onclick="openTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-1 text-cyan-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                </svg>
+                <span class="text-[10px] font-medium">Inicio</span>
+            </button>
+            <button type="button" onclick="openTab('clients')" id="nav-clients" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
+                <span class="text-[10px] font-medium">Clientes</span>
+            </button>
+            <button type="button" onclick="openTab('products')" id="nav-products" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+                </svg>
+                <span class="text-[10px] font-medium">Servicios</span>
+            </button>
+            <button type="button" onclick="openTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span class="text-[10px] font-medium">Historial</span>
+            </button>
+            <button type="button" onclick="openTab('sync')" id="nav-sync" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <span class="text-[10px] font-medium">Sync</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL: DETALLE DE CLIENTE -->
+    <div id="clientDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col slide-up">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span id="detailClientColorDot" class="w-3.5 h-3.5 rounded-full bg-cyan-400 shrink-0 ring-4 ring-cyan-500/20"></span>
+                    <div class="min-w-0">
+                        <h3 id="detailClientName" class="text-base font-bold text-white truncate">Cliente</h3>
+                        <p id="detailClientPhone" class="text-xs text-slate-400 truncate"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="detailEditClientBtn" class="p-2 rounded-full bg-slate-800 text-slate-300 hover:text-white transition" title="Editar cliente">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                    </button>
+                    <button type="button" id="detailDeleteClientBtn" class="p-2 rounded-full bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition" title="Eliminar cliente">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                    </button>
+                    <button type="button" onclick="closeModal('clientDetailModal')" class="p-2 rounded-full bg-slate-800 text-slate-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="p-3 rounded-2xl bg-slate-800/90 border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">Facturado</span>
+                        <span id="detailBilled" class="text-sm font-bold text-cyan-400">$0.00</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-800/90 border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">Abonado</span>
+                        <span id="detailPaid" class="text-sm font-bold text-emerald-400">$0.00</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-800/90 border border-slate-700/60">
+                        <span class="text-[10px] text-slate-400 block">Pendiente</span>
+                        <span id="detailPending" class="text-sm font-bold text-amber-400">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="detailAddDebtBtn" class="py-2.5 px-3 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs active:scale-95 transition">+ Diseño / Deuda</button>
+                    <button type="button" id="detailAddPaymentBtn" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold text-xs active:scale-95 transition">+ Registrar Abono</button>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Movimientos del cliente</h4>
+                    <div id="detailTransactionsList" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NUEVA DEUDA / DISEÑO -->
+    <div id="debtModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 slide-up">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Añadir Diseño / Deuda</h3>
+                <button type="button" onclick="closeModal('debtModal')" class="p-1.5 rounded-full bg-slate-800 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form onsubmit="saveDebt(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Cliente</label>
+                    <select id="debtClientSelect" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"></select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Servicio / Producto de Diseño</label>
+                    <select id="debtProductSelect" onchange="updateDebtPrice()" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Cantidad</label>
+                        <input type="number" min="1" id="debtQty" value="1" oninput="updateDebtPrice()" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Total Deuda (USD)</label>
+                        <input type="number" step="0.01" min="0" id="debtTotal" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-cyan-400 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Nota / Detalles (opcional)</label>
+                    <input type="text" id="debtNote" placeholder="Ej: Cambios de color, entrega viernes..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 active:scale-95 transition">Guardar Diseño / Deuda</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: NUEVO / EDITAR CLIENTE -->
+    <div id="newClientModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 slide-up">
+            <div class="flex items-center justify-between">
+                <h3 id="clientModalTitle" class="text-base font-bold text-white">Nuevo Cliente</h3>
+                <button type="button" onclick="closeModal('newClientModal')" class="p-1.5 rounded-full bg-slate-800 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form onsubmit="saveClient(event)" class="space-y-3">
+                <input type="hidden" id="clientIdInput">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Nombre del Cliente o Marca</label>
+                    <input type="text" id="clientNameInput" required placeholder="Ej: Café Central, Juan Pérez..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Teléfono / WhatsApp (opcional)</label>
+                    <input type="text" id="clientPhoneInput" placeholder="Ej: 0414-0000000" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-2">Color identificador</label>
+                    <input type="hidden" id="clientColorInput" value="cyan">
+                    <div id="clientColorPicker" class="grid grid-cols-6 gap-2.5"></div>
+                </div>
+                <button type="submit" id="clientSubmitBtn" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm active:scale-95 transition">Crear Cliente</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR ABONO -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 slide-up">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Registrar Abono</h3>
+                <button type="button" onclick="closeModal('paymentModal')" class="p-1.5 rounded-full bg-slate-800 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form onsubmit="savePayment(event)" class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Cliente</label>
+                    <select id="paymentClientSelect" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Monto del Abono (USD)</label>
+                    <input type="number" step="0.01" min="0.01" id="paymentAmount" placeholder="0.00" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base font-bold text-emerald-400 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Método / Nota</label>
+                    <input type="text" id="paymentNote" placeholder="Ej: Pago Móvil, USDT, Efectivo..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition">Guardar Abono</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PRODUCTO (CREAR / EDITAR) -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 slide-up">
+            <div class="flex items-center justify-between">
+                <h3 id="productModalTitle" class="text-base font-bold text-white">Nuevo Servicio</h3>
+                <button type="button" onclick="closeModal('productModal')" class="p-1.5 rounded-full bg-slate-800 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form onsubmit="saveProduct(event)" class="space-y-3">
+                <input type="hidden" id="productIdInput">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Nombre del Servicio / Diseño</label>
+                    <input type="text" id="productNameInput" required placeholder="Ej: Flyer Promocional" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Categoría</label>
+                        <input type="text" id="productCategoryInput" placeholder="Ej: Redes, Textil" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Precio (USD)</label>
+                        <input type="number" step="0.01" min="0" id="productPriceInput" required placeholder="10.00" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-cyan-400 focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm active:scale-95 transition">Guardar Servicio</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMACIÓN PARA ELIMINAR CLIENTE -->
+    <div id="confirmDeleteModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4 slide-up">
+            <div class="space-y-1.5">
+                <h3 class="text-base font-bold text-white">Eliminar cliente</h3>
+                <p id="confirmDeleteMessage" class="text-xs text-slate-400 leading-relaxed">¿Seguro que deseas eliminar este cliente y sus movimientos?</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeModal('confirmDeleteModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Cancelar</button>
+                <button type="button" id="confirmDeleteActionBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-2xl"></div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'registro_disenos_v2';
+
+            const CLIENT_COLORS = [
+                { id: 'cyan', label: 'Cian', dot: 'bg-cyan-400', ring: 'ring-cyan-500/30', border: 'border-l-cyan-400', bg: 'bg-cyan-500/15', text: 'text-cyan-400' },
+                { id: 'emerald', label: 'Esmeralda', dot: 'bg-emerald-400', ring: 'ring-emerald-500/30', border: 'border-l-emerald-400', bg: 'bg-emerald-500/15', text: 'text-emerald-400' },
+                { id: 'amber', label: 'Ámbar', dot: 'bg-amber-400', ring: 'ring-amber-500/30', border: 'border-l-amber-400', bg: 'bg-amber-500/15', text: 'text-amber-400' },
+                { id: 'rose', label: 'Rosa', dot: 'bg-rose-400', ring: 'ring-rose-500/30', border: 'border-l-rose-400', bg: 'bg-rose-500/15', text: 'text-rose-400' },
+                { id: 'violet', label: 'Violeta', dot: 'bg-violet-400', ring: 'ring-violet-500/30', border: 'border-l-violet-400', bg: 'bg-violet-500/15', text: 'text-violet-400' },
+                { id: 'blue', label: 'Azul', dot: 'bg-blue-400', ring: 'ring-blue-500/30', border: 'border-l-blue-400', bg: 'bg-blue-500/15', text: 'text-blue-400' }
+            ];
+
+            const DEFAULT_PRODUCTS = [
+                { id: 'p1', name: 'Flyer Promocional', category: 'Redes Sociales', price: 10 },
+                { id: 'p2', name: 'Diseño Full Sublimación', category: 'Textil', price: 15 },
+                { id: 'p3', name: 'Diseño para DTF', category: 'Textil', price: 8 },
+                { id: 'p4', name: 'Diseño de Logo / Identidad', category: 'Branding', price: 35 },
+                { id: 'p5', name: 'Banner / Gran Formato', category: 'Impresión', price: 12 }
+            ];
+
+            const DEFAULT_CLIENTS = [
+                { id: 'c1', name: 'Cliente Ejemplo', phone: '0414-0000000', color: 'cyan' }
+            ];
+
+            const DEFAULT_TRANSACTIONS = [
+                {
+                    id: 't1',
+                    date: new Date().toISOString().split('T')[0],
+                    clientId: 'c1',
+                    type: 'debt',
+                    title: 'Flyer Promocional',
+                    qty: 1,
+                    amount: 10,
+                    note: 'Diseño inicial de ejemplo'
+                }
+            ];
+
+            let memoryStore = null;
+            let state = {
+                clients: [],
+                products: [],
+                transactions: [],
+                sheetsUrl: '',
+                historyFilter: 'all',
+                historyWeekOffset: 0
+            };
+            let activeClientDetailId = null;
+            let pendingDeleteClientId = null;
+
+            function getClientColor(colorId) {
+                return CLIENT_COLORS.find(c => c.id === colorId) || CLIENT_COLORS[0];
+            }
+
+            function safeStorageGet() {
+                try {
+                    return window.localStorage.getItem(STORAGE_KEY);
+                } catch (e) {
+                    return memoryStore;
+                }
+            }
+
+            function safeStorageSet(val) {
+                memoryStore = val;
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, val);
+                } catch (e) {
+                    // Fallback silencioso en memoria
+                }
+            }
+
+            function loadState() {
+                try {
+                    const raw = safeStorageGet();
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        state.clients = Array.isArray(parsed.clients) ? parsed.clients : DEFAULT_CLIENTS.map(x => ({ ...x }));
+                        state.products = Array.isArray(parsed.products) ? parsed.products : DEFAULT_PRODUCTS.map(x => ({ ...x }));
+                        state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : DEFAULT_TRANSACTIONS.map(x => ({ ...x }));
+                        state.sheetsUrl = parsed.sheetsUrl || '';
+                    } else {
+                        state.clients = DEFAULT_CLIENTS.map(x => ({ ...x }));
+                        state.products = DEFAULT_PRODUCTS.map(x => ({ ...x }));
+                        state.transactions = DEFAULT_TRANSACTIONS.map(x => ({ ...x }));
+                        saveState();
+                    }
+                } catch (e) {
+                    state.clients = DEFAULT_CLIENTS.map(x => ({ ...x }));
+                    state.products = DEFAULT_PRODUCTS.map(x => ({ ...x }));
+                    state.transactions = DEFAULT_TRANSACTIONS.map(x => ({ ...x }));
+                }
+                const urlInput = document.getElementById('sheetsUrlInput');
+                if (urlInput) urlInput.value = state.sheetsUrl;
+            }
+
+            function saveState() {
+                safeStorageSet(JSON.stringify({
+                    clients: state.clients,
+                    products: state.products,
+                    transactions: state.transactions,
+                    sheetsUrl: state.sheetsUrl
+                }));
+            }
+
+            function formatUSD(num) {
+                return '$' + Number(num || 0).toFixed(2);
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, m => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+            }
+
+            function getClientStats(clientId) {
+                let billed = 0, paid = 0;
+                state.transactions.forEach(t => {
+                    if (t.clientId === clientId) {
+                        if (t.type === 'debt') billed += Number(t.amount || 0);
+                        if (t.type === 'payment') paid += Number(t.amount || 0);
+                    }
+                });
+                return { billed, paid, pending: billed - paid };
+            }
+
+            // Modales
+            window.closeModal = function(modalId) {
+                const el = document.getElementById(modalId);
+                if (el) el.classList.add('hidden');
+            };
+
+            // Navegación
+            window.openTab = function(tabName) {
+                document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
+                const target = document.getElementById('tab-' + tabName);
+                if (target) target.classList.remove('hidden');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('text-cyan-400');
+                    btn.classList.add('text-slate-400');
+                });
+                const activeBtn = document.getElementById('nav-' + tabName);
+                if (activeBtn) {
+                    activeBtn.classList.add('text-cyan-400');
+                    activeBtn.classList.remove('text-slate-400');
+                }
+
+                renderAll();
+            };
+
+            function renderAll() {
+                renderHome();
+                renderClients();
+                renderProducts();
+                renderHistory();
+            }
+
+            function renderHome() {
+                let totalBilled = 0, totalPaid = 0;
+                state.transactions.forEach(t => {
+                    if (t.type === 'debt') totalBilled += Number(t.amount || 0);
+                    if (t.type === 'payment') totalPaid += Number(t.amount || 0);
+                });
+                const totalPending = totalBilled - totalPaid;
+
+                document.getElementById('kpiBilled').textContent = formatUSD(totalBilled);
+                document.getElementById('kpiPaid').textContent = formatUSD(totalPaid);
+                document.getElementById('kpiPending').textContent = formatUSD(totalPending);
+
+                const pendingClients = state.clients
+                    .map(c => ({ ...c, ...getClientStats(c.id) }))
+                    .filter(c => c.pending > 0.009)
+                    .sort((a, b) => b.pending - a.pending);
+
+                document.getElementById('pendingClientsBadge').textContent = `${pendingClients.length} pendiente${pendingClients.length === 1 ? '' : 's'}`;
+
+                const container = document.getElementById('homePendingList');
+                if (pendingClients.length === 0) {
+                    container.innerHTML = `<div class="rounded-2xl bg-slate-800/50 border border-slate-800 p-6 text-center text-xs text-slate-400">¡Todo al día! Ningún cliente tiene saldo pendiente.</div>`;
+                    return;
+                }
+
+                container.innerHTML = pendingClients.map(c => {
+                    const col = getClientColor(c.color);
+                    return `
+                        <div onclick="openClientDetail('${c.id}')" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800 border border-slate-700/60 border-l-4 ${col.border} active:scale-[0.99] transition cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0 pr-3">
+                                <span class="w-2.5 h-2.5 rounded-full ${col.dot} shrink-0"></span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-white truncate">${escapeHtml(c.name)}</p>
+                                    <p class="text-[11px] text-slate-400">Abonado: ${formatUSD(c.paid)} / Total: ${formatUSD(c.billed)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-sm font-bold text-amber-400 block">${formatUSD(c.pending)}</span>
+                                <span class="text-[10px] text-slate-400">Debe</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            window.renderClients = function() {
+                const query = (document.getElementById('clientSearch').value || '').toLowerCase();
+                const list = state.clients
+                    .filter(c => c.name.toLowerCase().includes(query) || (c.phone || '').toLowerCase().includes(query))
+                    .map(c => ({ ...c, ...getClientStats(c.id) }));
+
+                const container = document.getElementById('clientsList');
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="rounded-2xl bg-slate-800/50 border border-slate-800 p-6 text-center text-xs text-slate-400">No se encontraron clientes.</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(c => {
+                    const col = getClientColor(c.color);
+                    const isOwing = c.pending > 0.009;
+                    const badgeColor = isOwing ? 'text-amber-400 bg-amber-500/10 border-amber-500/20' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+                    const statusText = isOwing ? `Debe ${formatUSD(c.pending)}` : 'Al día';
+                    return `
+                        <div onclick="openClientDetail('${c.id}')" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800 border border-slate-700/60 border-l-4 ${col.border} active:scale-[0.99] transition cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0 pr-2">
+                                <span class="w-3 h-3 rounded-full ${col.dot} shrink-0 ring-4 ${col.ring}"></span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-white truncate">${escapeHtml(c.name)}</p>
+                                    <p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.phone || 'Sin teléfono')}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-1 rounded-xl text-[11px] font-semibold border ${badgeColor}">${statusText}</span>
+                                <button type="button" onclick="event.stopPropagation(); openClientModal('${c.id}')" class="p-1.5 rounded-lg bg-slate-700/80 text-slate-300 hover:text-white transition" title="Editar cliente">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                                </button>
+                                <button type="button" onclick="event.stopPropagation(); askDeleteClient('${c.id}')" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition" title="Eliminar cliente">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            function renderProducts() {
+                const container = document.getElementById('productsList');
+                if (state.products.length === 0) {
+                    container.innerHTML = `<div class="rounded-2xl bg-slate-800/50 border border-slate-800 p-6 text-center text-xs text-slate-400">Agrega tus servicios de diseño aquí.</div>`;
+                    return;
+                }
+                container.innerHTML = state.products.map(p => `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800 border border-slate-700/60">
+                        <div class="min-w-0 pr-2">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(p.name)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHtml(p.category || 'Diseño Gráfico')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-sm font-bold text-cyan-400 mr-1">${formatUSD(p.price)}</span>
+                            <button type="button" onclick="openProductModal('${p.id}')" class="p-2 rounded-lg bg-slate-700/80 text-slate-300 hover:text-white" title="Editar">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                            </button>
+                            <button type="button" onclick="deleteProduct('${p.id}')" class="p-2 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20" title="Eliminar">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            window.setHistoryFilter = function(filter) {
+                state.historyFilter = filter;
+                ['all', 'debt', 'payment'].forEach(f => {
+                    const btn = document.getElementById('filter-' + f);
+                    if (!btn) return;
+                    if (f === filter) {
+                        btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 whitespace-nowrap transition';
+                    } else {
+                        btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap transition';
+                    }
+                });
+                renderHistory();
+            };
+
+            // Utilidades de semana (Domingo 00:00 -> Sábado 23:59:59)
+            function parseDateLocal(dateStr) {
+                const parts = String(dateStr || '').split('-').map(Number);
+                if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+                return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+            }
+
+            function formatShortDate(dateObj) {
+                const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+                return `${dateObj.getDate()} ${months[dateObj.getMonth()]}`;
+            }
+
+            function getWeekBounds(offset) {
+                const now = new Date();
+                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                // Retrocede hasta el domingo de la semana actual (getDay() === 0 es domingo)
+                start.setDate(start.getDate() - start.getDay() + (offset * 7));
+                start.setHours(0, 0, 0, 0);
+
+                const end = new Date(start);
+                end.setDate(start.getDate() + 6);
+                end.setHours(23, 59, 59, 999);
+                return { start, end };
+            }
+
+            window.changeHistoryWeek = function(delta) {
+                state.historyWeekOffset += delta;
+                if (state.historyWeekOffset > 0) state.historyWeekOffset = 0;
+                renderHistory();
+            };
+
+            window.renderHistory = function() {
+                const query = (document.getElementById('historySearch').value || '').toLowerCase();
+                const clientMap = Object.fromEntries(state.clients.map(c => [c.id, c]));
+
+                const { start, end } = getWeekBounds(state.historyWeekOffset);
+                const labelEl = document.getElementById('historyWeekLabel');
+                const rangeEl = document.getElementById('historyWeekRange');
+                const nextBtn = document.getElementById('nextWeekBtn');
+
+                if (state.historyWeekOffset === 0) {
+                    labelEl.textContent = 'Semana actual';
+                } else if (state.historyWeekOffset === -1) {
+                    labelEl.textContent = 'Semana anterior';
+                } else {
+                    labelEl.textContent = `Hace ${Math.abs(state.historyWeekOffset)} semanas`;
+                }
+                rangeEl.textContent = `Dom ${formatShortDate(start)} – Sáb ${formatShortDate(end)} (medianoche)`;
+                if (nextBtn) {
+                    nextBtn.disabled = state.historyWeekOffset >= 0;
+                    nextBtn.classList.toggle('opacity-40', state.historyWeekOffset >= 0);
+                }
+
+                // Cálculo de saldo acumulado antes de la semana y movimientos de la semana
+                let carryBalance = 0; // > 0 deuda pendiente, < 0 saldo a favor / abono adelantado
+                let weekBilled = 0;
+                let weekPaid = 0;
+                const weekTx = [];
+
+                state.transactions.forEach(t => {
+                    const txDate = parseDateLocal(t.date);
+                    const amt = Number(t.amount || 0);
+                    if (txDate < start) {
+                        if (t.type === 'debt') carryBalance += amt;
+                        if (t.type === 'payment') carryBalance -= amt;
+                    } else if (txDate >= start && txDate <= end) {
+                        if (t.type === 'debt') weekBilled += amt;
+                        if (t.type === 'payment') weekPaid += amt;
+                        weekTx.push(t);
+                    }
+                });
+
+                const finalBalance = carryBalance + weekBilled - weekPaid;
+
+                const carryAmtEl = document.getElementById('weekCarryAmount');
+                const carryLblEl = document.getElementById('weekCarryLabel');
+                if (carryBalance > 0.009) {
+                    carryAmtEl.textContent = formatUSD(carryBalance);
+                    carryAmtEl.className = 'text-sm font-bold text-amber-400';
+                    carryLblEl.textContent = 'Deuda pendiente';
+                } else if (carryBalance < -0.009) {
+                    carryAmtEl.textContent = formatUSD(Math.abs(carryBalance));
+                    carryAmtEl.className = 'text-sm font-bold text-emerald-400';
+                    carryLblEl.textContent = 'Abono a favor';
+                } else {
+                    carryAmtEl.textContent = '$0.00';
+                    carryAmtEl.className = 'text-sm font-bold text-slate-300';
+                    carryLblEl.textContent = 'Al día';
+                }
+
+                const finalAmtEl = document.getElementById('weekFinalAmount');
+                const finalLblEl = document.getElementById('weekFinalLabel');
+                if (finalBalance > 0.009) {
+                    finalAmtEl.textContent = formatUSD(finalBalance);
+                    finalAmtEl.className = 'text-sm font-bold text-amber-400';
+                    finalLblEl.textContent = 'Debe al cierre';
+                } else if (finalBalance < -0.009) {
+                    finalAmtEl.textContent = formatUSD(Math.abs(finalBalance));
+                    finalAmtEl.className = 'text-sm font-bold text-emerald-400';
+                    finalLblEl.textContent = 'A favor al cierre';
+                } else {
+                    finalAmtEl.textContent = '$0.00';
+                    finalAmtEl.className = 'text-sm font-bold text-slate-300';
+                    finalLblEl.textContent = 'Al día';
+                }
+
+                document.getElementById('weekBilled').textContent = formatUSD(weekBilled);
+                document.getElementById('weekPaid').textContent = formatUSD(weekPaid);
+
+                const list = [...weekTx].reverse().filter(t => {
+                    if (state.historyFilter !== 'all' && t.type !== state.historyFilter) return false;
+                    const cObj = clientMap[t.clientId];
+                    const cName = (cObj ? cObj.name : '').toLowerCase();
+                    return cName.includes(query) || (t.title || '').toLowerCase().includes(query) || (t.note || '').toLowerCase().includes(query);
+                });
+
+                const container = document.getElementById('historyList');
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="rounded-2xl bg-slate-800/50 border border-slate-800 p-6 text-center text-xs text-slate-400">Sin movimientos registrados en esta semana.</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(t => {
+                    const isDebt = t.type === 'debt';
+                    const cObj = clientMap[t.clientId];
+                    const cName = cObj ? cObj.name : 'Cliente eliminado';
+                    const col = cObj ? getClientColor(cObj.color) : null;
+                    const badgeClass = col ? `${col.bg} ${col.text}` : 'bg-slate-700 text-slate-300';
+                    return `
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800 border border-slate-700/60">
+                            <div class="min-w-0 pr-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full ${isDebt ? 'bg-cyan-400' : 'bg-emerald-400'} shrink-0"></span>
+                                    <p class="text-sm font-semibold text-white truncate">${escapeHtml(isDebt ? t.title : 'Abono recibido')}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium ${badgeClass} truncate max-w-[130px] shrink-0">${escapeHtml(cName)}</span>
+                                    ${t.note ? `<span class="text-[11px] text-slate-400 truncate">${escapeHtml(t.note)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="text-right">
+                                    <span class="text-sm font-bold block leading-tight ${isDebt ? 'text-cyan-400' : 'text-emerald-400'}">${isDebt ? '+' : '-'}${formatUSD(t.amount)}</span>
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">${t.date}</span>
+                                </div>
+                                <button type="button" onclick="deleteTransaction('${t.id}')" class="p-1.5 text-slate-500 hover:text-rose-400" title="Borrar">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            // Detalle de Cliente
+            window.openClientDetail = function(clientId) {
+                activeClientDetailId = clientId;
+                const client = state.clients.find(c => c.id === clientId);
+                if (!client) return;
+                const stats = getClientStats(clientId);
+                const col = getClientColor(client.color);
+
+                document.getElementById('detailClientColorDot').className = `w-3.5 h-3.5 rounded-full ${col.dot} shrink-0 ring-4 ${col.ring}`;
+                document.getElementById('detailClientName').textContent = client.name;
+                document.getElementById('detailClientPhone').textContent = client.phone || 'Sin teléfono';
+                document.getElementById('detailBilled').textContent = formatUSD(stats.billed);
+                document.getElementById('detailPaid').textContent = formatUSD(stats.paid);
+                const pendingEl = document.getElementById('detailPending');
+                pendingEl.textContent = formatUSD(stats.pending);
+                pendingEl.className = 'text-sm font-bold ' + (stats.pending > 0.009 ? 'text-amber-400' : 'text-emerald-400');
+
+                document.getElementById('detailEditClientBtn').onclick = () => { closeModal('clientDetailModal'); openClientModal(clientId); };
+                document.getElementById('detailDeleteClientBtn').onclick = () => { askDeleteClient(clientId); };
+                document.getElementById('detailAddDebtBtn').onclick = () => { closeModal('clientDetailModal'); openDebtModal(clientId); };
+                document.getElementById('detailAddPaymentBtn').onclick = () => { closeModal('clientDetailModal'); openPaymentModal(clientId); };
+
+                const txList = state.transactions.filter(t => t.clientId === clientId).reverse();
+                const txContainer = document.getElementById('detailTransactionsList');
+                if (txList.length === 0) {
+                    txContainer.innerHTML = `<div class="rounded-xl bg-slate-800/50 p-4 text-center text-xs text-slate-400">Sin movimientos aún.</div>`;
+                } else {
+                    txContainer.innerHTML = txList.map(t => {
+                        const isDebt = t.type === 'debt';
+                        const qtyLabel = isDebt && t.qty ? ` <span class="text-cyan-400 font-bold">x${t.qty}</span>` : '';
+                        return `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/80 border border-slate-700/50">
+                                <div class="min-w-0 pr-2">
+                                    <p class="text-xs font-semibold text-white truncate">${escapeHtml(isDebt ? t.title : 'Abono')}${qtyLabel}</p>
+                                    <p class="text-[10px] text-slate-400">${t.date}${t.note ? ' · ' + escapeHtml(t.note) : ''}</p>
+                                </div>
+                                <span class="text-xs font-bold ${isDebt ? 'text-cyan-400' : 'text-emerald-400'} shrink-0">${isDebt ? '+' : '-'}${formatUSD(t.amount)}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                document.getElementById('clientDetailModal').classList.remove('hidden');
+            };
+
+            // Color Picker & Clientes
+            function renderColorPicker(selectedColor) {
+                const container = document.getElementById('clientColorPicker');
+                container.innerHTML = CLIENT_COLORS.map(c => {
+                    const isSelected = c.id === selectedColor;
+                    return `
+                        <button type="button" onclick="selectClientColor('${c.id}')" title="${c.label}" class="h-10 rounded-xl flex items-center justify-center border transition active:scale-95 ${isSelected ? 'bg-slate-700 border-white ring-2 ' + c.ring : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
+                            <span class="w-5 h-5 rounded-full ${c.dot}"></span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            window.selectClientColor = function(colorId) {
+                document.getElementById('clientColorInput').value = colorId;
+                renderColorPicker(colorId);
+            };
+
+            window.openClientModal = function(clientId) {
+                const client = clientId ? state.clients.find(c => c.id === clientId) : null;
+                document.getElementById('clientModalTitle').textContent = client ? 'Editar Cliente' : 'Nuevo Cliente';
+                document.getElementById('clientSubmitBtn').textContent = client ? 'Guardar Cambios' : 'Crear Cliente';
+                document.getElementById('clientIdInput').value = client ? client.id : '';
+                document.getElementById('clientNameInput').value = client ? client.name : '';
+                document.getElementById('clientPhoneInput').value = client ? (client.phone || '') : '';
+                const initialColor = client ? (client.color || 'cyan') : 'cyan';
+                document.getElementById('clientColorInput').value = initialColor;
+                renderColorPicker(initialColor);
+                document.getElementById('newClientModal').classList.remove('hidden');
+            };
+
+            window.saveClient = function(e) {
+                e.preventDefault();
+                const id = document.getElementById('clientIdInput').value;
+                const name = document.getElementById('clientNameInput').value.trim();
+                const phone = document.getElementById('clientPhoneInput').value.trim();
+                const color = document.getElementById('clientColorInput').value || 'cyan';
+                if (!name) return;
+
+                if (id) {
+                    const idx = state.clients.findIndex(c => c.id === id);
+                    if (idx >= 0) state.clients[idx] = { ...state.clients[idx], name, phone, color };
+                    showToast('Cliente actualizado');
+                } else {
+                    state.clients.push({ id: 'c_' + Date.now(), name, phone, color });
+                    showToast('Cliente creado');
+                }
+                saveState();
+                closeModal('newClientModal');
+                renderAll();
+            };
+
+            window.askDeleteClient = function(clientId) {
+                const client = state.clients.find(c => c.id === clientId);
+                if (!client) return;
+                pendingDeleteClientId = clientId;
+                document.getElementById('confirmDeleteMessage').textContent = `¿Eliminar a "${client.name}" y todos sus movimientos asociados?`;
+                document.getElementById('confirmDeleteModal').classList.remove('hidden');
+            };
+
+            function confirmDeleteClient() {
+                if (!pendingDeleteClientId) return;
+                const clientId = pendingDeleteClientId;
+                const client = state.clients.find(c => c.id === clientId);
+                state.clients = state.clients.filter(c => c.id !== clientId);
+                state.transactions = state.transactions.filter(t => t.clientId !== clientId);
+                pendingDeleteClientId = null;
+                saveState();
+                closeModal('confirmDeleteModal');
+                closeModal('clientDetailModal');
+                renderAll();
+                showToast(`Cliente "${client ? client.name : ''}" eliminado`);
+            }
+
+            // Deudas / Diseños
+            window.openDebtModal = function(preselectedClientId) {
+                if (state.clients.length === 0) {
+                    showToast('Primero crea un cliente');
+                    openClientModal();
+                    return;
+                }
+                if (state.products.length === 0) {
+                    showToast('Primero agrega un servicio en el catálogo');
+                    openTab('products');
+                    return;
+                }
+                const cSelect = document.getElementById('debtClientSelect');
+                cSelect.innerHTML = state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+                if (preselectedClientId) cSelect.value = preselectedClientId;
+
+                const pSelect = document.getElementById('debtProductSelect');
+                pSelect.innerHTML = state.products.map(p => `<option value="${p.id}" data-price="${p.price}">${escapeHtml(p.name)} (${formatUSD(p.price)})</option>`).join('');
+
+                document.getElementById('debtQty').value = 1;
+                document.getElementById('debtNote').value = '';
+                updateDebtPrice();
+                document.getElementById('debtModal').classList.remove('hidden');
+            };
+
+            window.updateDebtPrice = function() {
+                const pSelect = document.getElementById('debtProductSelect');
+                const selected = pSelect.options[pSelect.selectedIndex];
+                const price = selected ? Number(selected.dataset.price || 0) : 0;
+                const qty = Math.max(1, Number(document.getElementById('debtQty').value || 1));
+                document.getElementById('debtTotal').value = (price * qty).toFixed(2);
+            };
+
+            window.saveDebt = function(e) {
+                e.preventDefault();
+                const clientId = document.getElementById('debtClientSelect').value;
+                const product = state.products.find(p => p.id === document.getElementById('debtProductSelect').value);
+                const qty = Math.max(1, Number(document.getElementById('debtQty').value || 1));
+                const total = Math.max(0, Number(document.getElementById('debtTotal').value || 0));
+                const note = document.getElementById('debtNote').value.trim();
+
+                state.transactions.push({
+                    id: 't_' + Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    clientId,
+                    type: 'debt',
+                    title: product ? product.name : 'Diseño personalizado',
+                    qty,
+                    amount: total,
+                    note
+                });
+                saveState();
+                closeModal('debtModal');
+                renderAll();
+                showToast('Diseño registrado');
+            };
+
+            // Abonos
+            window.openPaymentModal = function(preselectedClientId) {
+                if (state.clients.length === 0) {
+                    showToast('Primero crea un cliente');
+                    openClientModal();
+                    return;
+                }
+                const cSelect = document.getElementById('paymentClientSelect');
+                cSelect.innerHTML = state.clients.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+                if (preselectedClientId) cSelect.value = preselectedClientId;
+
+                document.getElementById('paymentAmount').value = '';
+                document.getElementById('paymentNote').value = '';
+                document.getElementById('paymentModal').classList.remove('hidden');
+            };
+
+            window.savePayment = function(e) {
+                e.preventDefault();
+                const clientId = document.getElementById('paymentClientSelect').value;
+                const amount = Math.max(0.01, Number(document.getElementById('paymentAmount').value || 0));
+                const note = document.getElementById('paymentNote').value.trim();
+
+                state.transactions.push({
+                    id: 't_' + Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    clientId,
+                    type: 'payment',
+                    title: 'Abono',
+                    qty: 1,
+                    amount,
+                    note
+                });
+                saveState();
+                closeModal('paymentModal');
+                renderAll();
+                showToast('Abono registrado');
+            };
+
+            // Productos
+            window.openProductModal = function(id) {
+                const p = id ? state.products.find(x => x.id === id) : null;
+                document.getElementById('productModalTitle').textContent = p ? 'Editar Servicio' : 'Nuevo Servicio';
+                document.getElementById('productIdInput').value = p ? p.id : '';
+                document.getElementById('productNameInput').value = p ? p.name : '';
+                document.getElementById('productCategoryInput').value = p ? p.category : '';
+                document.getElementById('productPriceInput').value = p ? p.price : '';
+                document.getElementById('productModal').classList.remove('hidden');
+            };
+
+            window.saveProduct = function(e) {
+                e.preventDefault();
+                const id = document.getElementById('productIdInput').value;
+                const name = document.getElementById('productNameInput').value.trim();
+                const category = document.getElementById('productCategoryInput').value.trim() || 'General';
+                const price = Math.max(0, Number(document.getElementById('productPriceInput').value || 0));
+                if (!name) return;
+
+                if (id) {
+                    const idx = state.products.findIndex(x => x.id === id);
+                    if (idx >= 0) state.products[idx] = { id, name, category, price };
+                } else {
+                    state.products.push({ id: 'p_' + Date.now(), name, category, price });
+                }
+                saveState();
+                closeModal('productModal');
+                renderProducts();
+                showToast('Servicio guardado');
+            };
+
+            window.deleteProduct = function(id) {
+                state.products = state.products.filter(x => x.id !== id);
+                saveState();
+                renderProducts();
+                showToast('Servicio eliminado');
+            };
+
+            window.deleteTransaction = function(id) {
+                state.transactions = state.transactions.filter(x => x.id !== id);
+                saveState();
+                renderAll();
+                showToast('Movimiento eliminado');
+            };
+
+            // Exportar CSV
+            window.exportToCSV = function() {
+                const clientMap = Object.fromEntries(state.clients.map(c => [c.id, c.name]));
+                let csv = 'Fecha,Cliente,Tipo,Concepto / Diseno,Cantidad,Monto USD,Nota / Metodo\n';
+                state.transactions.forEach(t => {
+                    const row = [
+                        t.date,
+                        `"${(clientMap[t.clientId] || '').replace(/"/g, '""')}"`,
+                        t.type === 'debt' ? 'Deuda / Diseno' : 'Abono',
+                        `"${(t.title || '').replace(/"/g, '""')}"`,
+                        t.qty || 1,
+                        Number(t.amount || 0).toFixed(2),
+                        `"${(t.note || '').replace(/"/g, '""')}"`
+                    ];
+                    csv += row.join(',') + '\n';
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `registro_disenos_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('CSV descargado');
+            };
+
+            // Google Sheets Sync
+            window.saveSheetsUrl = function() {
+                state.sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+                saveState();
+                showToast('URL guardada');
+            };
+
+            window.syncWithGoogleSheets = async function() {
+                const url = document.getElementById('sheetsUrlInput').value.trim();
+                if (!url) {
+                    showToast('Pega primero la URL de Apps Script');
+                    return;
+                }
+                state.sheetsUrl = url;
+                saveState();
+
+                const statusEl = document.getElementById('syncStatus');
+                const btn = document.getElementById('btnSyncNow');
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = 'Sincronizando...';
+                statusEl.className = 'text-[11px] text-slate-400 text-center';
+                btn.disabled = true;
+
+                const clientMap = Object.fromEntries(state.clients.map(c => [c.id, c.name]));
+                const payload = {
+                    transactions: state.transactions.map(t => ({
+                        date: t.date,
+                        clientName: clientMap[t.clientId] || 'Desconocido',
+                        type: t.type,
+                        title: t.title,
+                        qty: t.qty || 1,
+                        amount: t.amount,
+                        note: t.note || ''
+                    }))
+                };
+
+                try {
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    statusEl.textContent = 'Sincronización enviada a Google Sheets ✔';
+                    statusEl.className = 'text-[11px] text-emerald-400 text-center';
+                    showToast('Sincronizado con Sheets');
+                } catch (err) {
+                    statusEl.textContent = 'Error al conectar. Revisa la URL o tu conexión.';
+                    statusEl.className = 'text-[11px] text-rose-400 text-center';
+                } finally {
+                    btn.disabled = false;
+                }
+            };
+
+            window.copyAppsScript = function() {
+                const textarea = document.getElementById('appsScriptCode');
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Código copiado');
+                } catch (e) {
+                    showToast('Selecciona y copia el código manualmente');
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const confirmBtn = document.getElementById('confirmDeleteActionBtn');
+                if (confirmBtn) confirmBtn.addEventListener('click', confirmDeleteClient);
+
+                loadState();
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
